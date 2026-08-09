@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Smart Resume Analyzer</title>
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <span class="brand-mark">SR</span>
+      <span class="brand-text">Smart Resume<br>Analyzer</span>
+    </div>
+    <nav class="side-nav">
+      <button class="side-link active" data-target="screen-home">Home</button>
+      <button class="side-link" data-target="screen-bulk" data-requires="bulk">Bulk Analysis</button>
+      <button class="side-link" data-target="screen-individual" data-requires="individual">Individual Analysis</button>
+    </nav>
+    <div class="sidebar-footer">
+      <p>100% Offline</p>
+      <p>No External APIs</p>
+      <p>Privacy Focused</p>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN CONTENT ============ -->
+  <main class="main-content">
+
+    <!-- ---------- HOME SCREEN ---------- -->
+    <section id="screen-home" class="screen active">
+      <div class="home-hero">
+        <h1>SMART RESUME ANALYZER</h1>
+        <p class="subtitle">AI-free, offline resume screening system</p>
+        <p class="privacy-note">100% Offline &nbsp;|&nbsp; No External APIs &nbsp;|&nbsp; Privacy Focused</p>
+
+        <div class="mode-choice">
+          <button class="mode-card" id="chooseBulk">
+            <span class="mode-icon">▤</span>
+            <span class="mode-title">Bulk Resume Analysis</span>
+            <span class="mode-desc">For recruiters — upload one JD and many resumes, get a ranked shortlist.</span>
+          </button>
+          <button class="mode-card" id="chooseIndividual">
+            <span class="mode-icon">▥</span>
+            <span class="mode-title">Individual Resume Analysis</span>
+            <span class="mode-desc">For candidates — upload your resume and a JD for a personal improvement report.</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- BULK ANALYSIS SCREEN ---------- -->
+    <section id="screen-bulk" class="screen">
+      <div class="screen-header">
+        <h2>Bulk Resume Analysis</h2>
+        <p>Recruiter mode — one Job Description, any number of resumes.</p>
+      </div>
+
+      <div class="panel-grid">
+        <!-- JD upload card -->
+        <div class="card">
+          <h3>Job Description</h3>
+          <div class="jd-tabs">
+            <button class="jd-tab active" data-jdmode="upload">Upload Job Description</button>
+            <button class="jd-tab" data-jdmode="paste">Paste Job Description</button>
+          </div>
+          <div class="jd-upload" id="bulkJdUpload">
+            <div class="dropzone" id="bulkJdDropzone">
+              <p>Drag &amp; Drop Job Description Here</p>
+              <p class="dz-sub">or</p>
+              <button class="btn-outline" id="bulkJdBrowseBtn">Browse File</button>
+              <p class="dz-formats">.txt · .md · .html · .pdf · .docx</p>
+              <input type="file" id="bulkJdFile" accept=".txt,.md,.html,.htm,.pdf,.docx" hidden />
+            </div>
+            <div class="file-chip" id="bulkJdChip" hidden></div>
+          </div>
+          <div class="jd-paste" id="bulkJdPaste" hidden>
+            <textarea id="bulkJdText" placeholder="Paste the job description text here…"></textarea>
+          </div>
+        </div>
+
+        <!-- Resume upload card -->
+        <div class="card">
+          <h3>Resumes <span class="count-badge" id="bulkResumeCount">Selected resumes: 0</span></h3>
+          <div class="dropzone" id="bulkResumeDropzone">
+            <p>Drag &amp; Drop Resumes Here</p>
+            <p class="dz-sub">or</p>
+            <button class="btn-outline" id="bulkResumeBrowseBtn">Browse Resumes</button>
+            <p class="dz-formats">.txt · .md · .html · .pdf · .docx</p>
+            <input type="file" id="bulkResumeFiles" accept=".txt,.md,.html,.htm,.pdf,.docx" multiple hidden />
+          </div>
+          <ul class="file-list" id="bulkResumeList"></ul>
+          <div class="upload-actions">
+            <button class="btn-ghost-sm" id="bulkAddMoreBtn">Add More Resumes</button>
+            <button class="btn-ghost-sm danger" id="bulkClearAllBtn">Clear All</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-row">
+        <label>Required years of experience:
+          <select id="bulkRequiredYears">
+            <option value="1">1+</option>
+            <option value="2" selected>2+</option>
+            <option value="3">3+</option>
+            <option value="5">5+</option>
+          </select>
+        </label>
+        <button class="btn-primary" id="bulkAnalyzeBtn">Analyze Resumes</button>
+      </div>
+
+      <p class="form-error" id="bulkFormError"></p>
+
+      <!-- Progress -->
+      <div class="progress-box" id="bulkProgressBox" hidden>
+        <div class="progress-bar-track"><div class="progress-bar-fill" id="bulkProgressFill"></div></div>
+        <p id="bulkProgressText">Analyzing 0 of 0…</p>
+      </div>
+
+      <!-- Results -->
+      <div id="bulkResults" class="results-block" hidden>
+        <div class="stats-grid" id="bulkStatsGrid"></div>
+
+        <div class="results-toolbar">
+          <h3>Candidate Ranking</h3>
+          <div class="toolbar-actions">
+            <button class="btn-outline-sm" id="compareBtn" disabled>Compare Selected</button>
+            <button class="btn-outline-sm" id="downloadRankingBtn">Download Ranking Report</button>
+            <button class="btn-outline-sm" id="downloadSkillGapBtn">Download Skill Gap Report</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="ranking-table" id="rankingTable">
+            <thead>
+              <tr>
+                <th></th><th>Rank</th><th>Candidate</th><th>Score</th><th>Skill</th>
+                <th>Experience</th><th>Education</th><th>Project</th><th>Missing Skills</th>
+                <th>Recommendation</th><th>Report</th>
+              </tr>
+            </thead>
+            <tbody id="rankingTableBody"></tbody>
+          </table>
+        </div>
+
+        <div id="compareSection" class="card" hidden>
+          <h3>Candidate Comparison</h3>
+          <div class="table-wrap">
+            <table class="compare-table" id="compareTable"></table>
+          </div>
+        </div>
+      </div>
+
+      <div class="privacy-strip">
+        <button class="btn-ghost-sm" id="bulkClearDataBtn">Clear Uploaded Data</button>
+        <span>Your resume is processed locally. No resume data is sent to external servers.</span>
+      </div>
+    </section>
+
+    <!-- ---------- INDIVIDUAL ANALYSIS SCREEN ---------- -->
+    <section id="screen-individual" class="screen">
+      <div class="screen-header">
+        <h2>Individual Resume Analysis</h2>
+        <p>Candidate mode — one resume, one Job Description, a detailed improvement report.</p>
+      </div>
+
+      <div class="panel-grid">
+        <div class="card">
+          <h3>Your Resume</h3>
+          <div class="dropzone" id="indResumeDropzone">
+            <p>Drag &amp; Drop Resume Here</p>
+            <p class="dz-sub">or</p>
+            <button class="btn-outline" id="indResumeBrowseBtn">Browse Resume</button>
+            <p class="dz-formats">.txt · .md · .html · .pdf · .docx</p>
+            <input type="file" id="indResumeFile" accept=".txt,.md,.html,.htm,.pdf,.docx" hidden />
+          </div>
+          <div class="file-chip" id="indResumeChip" hidden></div>
+        </div>
+
+        <div class="card">
+          <h3>Job Description</h3>
+          <div class="jd-tabs">
+            <button class="jd-tab active" data-jdmode="upload">Upload Job Description</button>
+            <button class="jd-tab" data-jdmode="paste">Paste Job Description</button>
+          </div>
+          <div class="jd-upload" id="indJdUpload">
+            <div class="dropzone" id="indJdDropzone">
+              <p>Drag &amp; Drop Job Description Here</p>
+              <p class="dz-sub">or</p>
+              <button class="btn-outline" id="indJdBrowseBtn">Browse File</button>
+              <p class="dz-formats">.txt · .md · .html · .pdf · .docx</p>
+              <input type="file" id="indJdFile" accept=".txt,.md,.html,.htm,.pdf,.docx" hidden />
+            </div>
+            <div class="file-chip" id="indJdChip" hidden></div>
+          </div>
+          <div class="jd-paste" id="indJdPaste" hidden>
+            <textarea id="indJdText" placeholder="Paste the job description text here…"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-row">
+        <label>Required years of experience:
+          <select id="indRequiredYears">
+            <option value="1">1+</option>
+            <option value="2" selected>2+</option>
+            <option value="3">3+</option>
+            <option value="5">5+</option>
+          </select>
+        </label>
+        <button class="btn-primary" id="indAnalyzeBtn">Analyze Resume</button>
+      </div>
+
+      <p class="form-error" id="indFormError"></p>
+      <div class="loader" id="indLoader" hidden><div class="spinner"></div><p>Analyzing your resume…</p></div>
+
+      <div id="indResults" class="results-block" hidden>
+        <div class="score-hero">
+          <div class="score-ring-wrap">
+            <svg viewBox="0 0 120 120" class="score-ring">
+              <circle cx="60" cy="60" r="52" class="ring-track"/>
+              <circle cx="60" cy="60" r="52" class="ring-fill" id="indScoreRing"/>
+            </svg>
+            <div class="score-ring-num" id="indScoreNum">0</div>
+          </div>
+          <div class="score-hero-info">
+            <p class="score-hero-label" id="indRecommendation">—</p>
+            <p class="score-hero-sub" id="indHeatLabel">—</p>
+          </div>
+        </div>
+
+        <div class="metrics-grid" id="indMetricsGrid"></div>
+
+        <div class="panel-grid">
+          <div class="card">
+            <h3>Matched Skills</h3>
+            <div class="tag-row" id="indMatchedSkills"></div>
+          </div>
+          <div class="card">
+            <h3>Missing Skills</h3>
+            <div class="tag-row" id="indMissingSkills"></div>
+          </div>
+        </div>
+
+        <div class="panel-grid">
+          <div class="card">
+            <h3>Resume Completeness</h3>
+            <ul class="check-list" id="indCompleteness"></ul>
+          </div>
+          <div class="card">
+            <h3>Improvement Suggestions</h3>
+            <ul class="plain-list" id="indSuggestions"></ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Learning Roadmap</h3>
+          <div class="roadmap-grid" id="indRoadmap"></div>
+        </div>
+
+        <div class="card">
+          <h3>Project Relevance</h3>
+          <p id="indProjectRelevance" class="relevance-text"></p>
+        </div>
+
+        <div class="card">
+          <h3>Interview Readiness — <span id="indReadinessLabel"></span></h3>
+          <ul class="plain-list" id="indInterviewTopics"></ul>
+        </div>
+
+        <div class="report-actions">
+          <button class="btn-outline-sm" id="downloadIndividualBtn">Download Resume Analysis Report</button>
+          <button class="btn-outline-sm" id="downloadImprovementBtn">Download Improvement Report</button>
+        </div>
+      </div>
+
+      <div class="privacy-strip">
+        <button class="btn-ghost-sm" id="indClearDataBtn">Clear Uploaded Data</button>
+        <span>Your resume is processed locally. No resume data is sent to external servers.</span>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="/script.js"></script>
+</body>
+</html>
